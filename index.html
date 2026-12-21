@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeSafe Blueprint</title>
+<meta name="claude:search" content="Website for HomeSafe Blueprint, a free service that turns photos of a room into a written home safety plan for older adults. It has a landing page styled like an architect's blueprint, a request form with named photo slots and consent boxes, a confirmation page, and privacy and terms pages. Also a home safety audit or aging in place assessment site.">
+<meta name="description" content="Send a few photos of a room. Within 24 hours, get a free home safety blueprint with hazards, fixes, costs, and Indiana funding programs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..900&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: an architect's drawing sheet. One blueprint-blue hero with a dimensioned line drawing;
+   everything after it is quiet paper with drafting-style labels. Body type is a face made for low vision. */
+:root{
+  color-scheme:light;
+  --blue:#163f86; --blue-deep:#0c2759; --paper:#f6f7f9; --card:#ffffff; --ink:#12223d; --muted:#51607a;
+  --rule:#d5dbe6; --amber:#ffbf2e; --amber-deep:#e3a100; --error:#b3261e;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif;
+  --body:"Atkinson Hyperlegible",Verdana,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:19px;line-height:1.55}
+h1,h2,h3{font-family:var(--display);font-stretch:88%;font-weight:800;line-height:1.08;text-wrap:balance;letter-spacing:-.01em;margin:0}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--amber-deep);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.narrow{max-width:740px}
+.tag{font-family:var(--mono);font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--blue)}
+.btn{display:inline-block;background:var(--amber);color:var(--ink);font-family:var(--display);font-weight:800;font-size:20px;padding:17px 30px;border-radius:4px;text-decoration:none;border:0;cursor:pointer;box-shadow:0 3px 0 var(--amber-deep);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 5px 0 var(--amber-deep)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--amber-deep)}
+.btn.ghost{background:transparent;border:2px solid var(--blue);color:var(--blue);box-shadow:none}
+.view{display:none}.view.on{display:block}
+/* header */
+.top{background:var(--blue-deep);color:#fff}
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:16px}
+.logo{font-family:var(--display);font-weight:900;font-size:22px;color:#fff;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{display:inline-block;width:26px;height:26px;border:2px solid var(--amber);position:relative}
+.logo i::after{content:"";position:absolute;left:4px;right:4px;top:50%;border-top:2px solid var(--amber)}
+nav .links{display:flex;gap:22px;align-items:center;font-family:var(--display);font-weight:600;font-size:16px}
+nav .links a{color:#dbe6fb;text-decoration:none}
+nav .links a.cta{color:var(--ink);background:var(--amber);padding:9px 16px;border-radius:4px;font-weight:800}
+@media (max-width:640px){nav .links a:not(.cta){display:none}}
+/* hero */
+.hero{background:var(--blue);color:#fff;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px;padding:56px 0 64px}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:center}
+@media (max-width:900px){.hero .grid{grid-template-columns:1fr}}
+.hero .tag{color:var(--amber)}
+h1{font-size:clamp(38px,5.4vw,64px);margin:14px 0 20px}
+h1 em{font-style:normal;color:var(--amber)}
+.sub{font-size:21px;max-width:31em;margin:0 0 30px;color:#e6edfb}
+.hero .note{font-family:var(--mono);font-size:14px;margin-top:18px;color:#c4d3f2}
+.sheet{border:1.5px solid rgba(255,255,255,.55);padding:14px 14px 10px;position:relative}
+.sheet svg{display:block;width:100%;height:auto}
+.sheet .title{display:flex;justify-content:space-between;border-top:1.5px solid rgba(255,255,255,.55);margin-top:10px;padding-top:8px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#c4d3f2;gap:12px;flex-wrap:wrap}
+.legend{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:15.5px;color:#e6edfb}
+.legend b{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--amber);color:var(--ink);align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;margin-right:8px}
+@media (max-width:520px){.legend{grid-template-columns:1fr}}
+.ln{stroke:#fff;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.thin{stroke:rgba(255,255,255,.45);stroke-width:1;fill:none}
+.fix{stroke:var(--amber);stroke-width:5;fill:none;stroke-linecap:round}
+.dim{stroke:var(--amber);stroke-width:1.2;fill:none}
+.dimt{fill:var(--amber);font-family:var(--mono);font-size:13px}
+.pin circle{fill:var(--amber)}.pin text{font-family:var(--mono);font-size:14px;font-weight:500;fill:var(--ink);text-anchor:middle}
+.draw{stroke-dasharray:1400;animation:draw 2.2s ease-out}
+@keyframes draw{from{stroke-dashoffset:1400}to{stroke-dashoffset:0}}
+.pop{animation:pop .5s 1.6s ease-out backwards}
+@keyframes pop{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.draw,.pop{animation:none}html{scroll-behavior:auto}.btn{transition:none}}
+/* strip */
+.strip{background:var(--blue-deep);color:#dbe6fb;font-family:var(--mono);font-size:14px;letter-spacing:.04em}
+.strip .wrap{display:flex;flex-wrap:wrap;gap:10px 34px;padding-top:14px;padding-bottom:14px}
+.strip span::before{content:"+ ";color:var(--amber)}
+/* sections */
+section{padding:68px 0}
+.sec-head{display:grid;gap:10px;margin-bottom:34px;max-width:38em}
+h2{font-size:clamp(30px,3.6vw,42px)}
+.lede{font-size:20px;color:var(--muted);margin:0}
+.rule{border-top:1px solid var(--rule)}
+.white{background:var(--card)}
+.sample{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:center}
+@media (max-width:860px){.sample{grid-template-columns:1fr}}
+.paper{background:#fff;border:1px solid var(--rule);box-shadow:0 18px 40px rgba(12,39,89,.16);transform:rotate(-1.6deg);max-width:440px;margin:0 auto}
+.paper img{display:block;width:100%;height:auto}
+.spec{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.spec li{display:grid;grid-template-columns:54px 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--rule)}
+.spec li:last-child{border-bottom:1px solid var(--rule)}
+.spec .n{font-family:var(--mono);font-size:14px;color:var(--blue);padding-top:4px}
+.spec b{font-family:var(--display);font-size:20px;display:block}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0;border:1.5px solid var(--ink);background:var(--card);list-style:none;margin:0;padding:0}
+.steps li{padding:26px;border-right:1.5px solid var(--ink)}
+.steps li:last-child{border-right:0}
+@media (max-width:820px){.steps li{border-right:0;border-bottom:1.5px solid var(--ink)}.steps li:last-child{border-bottom:0}}
+.steps .n{font-family:var(--mono);font-size:13px;letter-spacing:.09em;color:var(--blue)}
+.steps b{display:block;font-family:var(--display);font-size:23px;margin:8px 0 6px;line-height:1.15}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.room{background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--blue);padding:20px}
+.room h3{font-size:22px;margin-bottom:8px}
+.room ul{margin:0;padding-left:20px;font-size:17px;color:var(--muted)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px}
+.panel{background:var(--card);border:1px solid var(--rule);padding:30px}
+.panel h3{font-size:26px;margin-bottom:10px}
+.panel.dark{background:var(--blue-deep);color:#e6edfb;border-color:var(--blue-deep)}
+.panel.dark h3{color:#fff}.panel.dark .tag{color:var(--amber)}
+.faq{display:grid;gap:0;border-top:1px solid var(--rule)}
+details{border-bottom:1px solid var(--rule);padding:4px 0}
+summary{cursor:pointer;font-family:var(--display);font-weight:700;font-size:21px;padding:16px 34px 16px 0;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:12px;font-family:var(--mono);font-size:26px;color:var(--blue)}
+details[open] summary::after{content:"\2212"}
+details p{margin:0 0 18px;max-width:40em}
+.band{background:var(--blue);color:#fff;text-align:center;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px}
+.band h2{color:#fff;margin-bottom:12px}.band p{color:#e6edfb;margin:0 0 26px}
+footer{background:var(--blue-deep);color:#b9c8e8;padding:34px 0;font-size:14.5px;line-height:1.55}
+footer a{color:#fff}
+footer .links{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px}
+/* form */
+form{display:grid;gap:22px}
+fieldset{border:1px solid var(--rule);background:var(--card);padding:24px;margin:0;display:grid;gap:18px;min-width:0}
+legend{font-family:var(--display);font-weight:800;font-size:21px;padding:0 8px}
+.field{display:grid;gap:6px;min-width:0}
+label,.lab{font-family:var(--display);font-weight:700;font-size:17.5px}
+.opt{font-weight:500;color:var(--muted);font-size:15px}
+.hint{font-size:16px;color:var(--muted)}
+input[type=text],input[type=email],input[type=tel],select,textarea{font-family:var(--body);font-size:18px;padding:13px 14px;border:1.5px solid #93a3c0;border-radius:4px;width:100%;background:#fff;color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.tick{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;font-family:var(--body);font-size:17px;line-height:1.45;font-weight:400}
+.tick input{width:24px;height:24px;margin-top:2px;accent-color:var(--blue)}
+.err{color:var(--error);font-size:15.5px;font-weight:700}
+.bad{border-color:var(--error)!important}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.slot{border:2px dashed #93a3c0;background:var(--paper);padding:14px;display:grid;gap:10px;align-content:start;min-height:190px;position:relative}
+.slot.filled{border-style:solid;border-color:var(--blue);background:#fff}
+.slot .n{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.slot .what{font-family:var(--display);font-weight:700;font-size:17px;line-height:1.25}
+.slot img{width:100%;height:110px;object-fit:cover;display:block;border:1px solid var(--rule)}
+.slot .pick{font-family:var(--display);font-weight:700;font-size:16px;color:var(--blue);border:2px solid var(--blue);padding:8px 12px;text-align:center;cursor:pointer;border-radius:4px;background:#fff}
+.slot input{position:absolute;opacity:0;width:1px;height:1px}
+.slot .rm{font:inherit;font-size:15px;background:none;border:0;color:var(--error);text-decoration:underline;cursor:pointer;padding:0;justify-self:start}
+details.more{background:#fff;border:1px solid var(--hair);border-radius:var(--r);padding:4px 24px}
+.banner{background:#fff6dc;border:1px solid var(--amber-deep);padding:14px 18px;font-size:16px;margin-bottom:22px}
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;list-style:none;padding:0;margin:0}
+.steps3 li{background:var(--card);border:1px solid var(--rule);padding:20px}
+.steps3 b{display:block;font-family:var(--display);font-size:19px;margin-bottom:4px}
+.legal h3{margin:26px 0 6px;font-size:22px}
+.legal p,.legal li{font-size:17.5px}
+.note{font-size:15px;color:var(--muted)}
+
+/* ---- bento system: modular rounded cards, hairline borders, no heavy shadows ---- */
+:root{--hair:rgba(0,0,0,.1);--r:26px}
+body{background:#fafafa}
+.num,.price-t td,.big{font-variant-numeric:tabular-nums}
+.btn{box-shadow:none;border-radius:999px;transition:background .15s}
+.btn:hover{transform:none;box-shadow:none;background:var(--amber-deep)}
+.btn:active{transform:none;box-shadow:none}
+.top{background:transparent;color:var(--ink)}
+.logo{color:var(--ink)}.logo i{border-color:var(--blue)}.logo i::after{border-color:var(--blue)}
+nav .links a{color:var(--muted)}
+nav .links a.cta{border-radius:999px}
+.hero{border-radius:var(--r);margin:0 auto;max-width:1240px;width:calc(100% - 32px);padding:52px 0 56px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.22);font-family:var(--mono);font-size:13px;letter-spacing:.04em;color:rgba(255,255,255,.78)}
+.trust span{display:inline-flex;align-items:center;gap:8px}
+.trust span::before{content:"";width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.78)}
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;max-width:1240px;margin:16px auto 0;padding:0 16px 16px}
+.card{background:#fff;border:1px solid var(--hair);border-radius:var(--r);padding:30px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.card h2{font-size:clamp(26px,2.6vw,36px)}
+.card h3{font-size:24px}
+.card p{margin:0}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}.c3{grid-column:span 3}
+.r2{grid-row:span 2}
+@media (max-width:960px){.c8,.c7,.c6,.c5{grid-column:span 12}.c4,.c3{grid-column:span 6}}
+@media (max-width:620px){.c4,.c3{grid-column:span 12}.card{padding:22px}}
+.card.blue{background:var(--blue);color:#e6edfb;border-color:transparent;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px}
+.card.blue h2,.card.blue h3{color:#fff}.card.blue .tag{color:var(--amber)}
+.card.navy{background:var(--blue-deep);color:#dbe6fb;border-color:transparent}
+.card.navy h3{color:#fff}.card.navy .tag{color:var(--amber)}
+.card.tint{background:#f1f4f9}
+.card.sampleCard{background:#f1f4f9;align-items:center;justify-content:space-between;gap:22px;padding:30px 30px 0;overflow:hidden}
+.paper{box-shadow:none;border:1px solid var(--hair);border-bottom:0;transform:none;max-width:460px;width:100%;border-radius:10px 10px 0 0;overflow:hidden;margin:6px auto 0}
+.spec li:first-child{border-top:0;padding-top:4px}.spec li:last-child{border-bottom:0;padding-bottom:0}
+.spec li{border-color:var(--hair)}
+.stepn{font-family:var(--mono);font-size:13px;letter-spacing:.09em;color:var(--blue)}
+.big{font-family:var(--display);font-stretch:80%;font-weight:900;font-size:clamp(64px,8vw,104px);line-height:.9;color:var(--blue);letter-spacing:-.03em}
+.roomgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:0;margin-top:6px}
+.roomgrid div{padding:14px 16px 4px 0;border-top:1px solid var(--hair)}
+.roomgrid b{font-family:var(--display);font-size:19px;display:block;margin-bottom:4px}
+.roomgrid span{display:block;font-size:16px;color:var(--muted);line-height:1.4}
+.price-t{width:100%;border-collapse:collapse;font-size:17px;margin-top:4px}
+.price-t td{padding:11px 0;border-top:1px solid var(--hair)}
+.price-t td:last-child{text-align:right;font-family:var(--mono);font-size:15.5px;white-space:nowrap;padding-left:12px}
+.faq{border-top:0}.faq details{border-color:var(--hair)}.faq details:last-child{border-bottom:0}
+footer{border-radius:var(--r) var(--r) 0 0;max-width:1240px;margin:0 auto;width:calc(100% - 32px)}
+fieldset{border:1px solid var(--hair);border-radius:var(--r)}
+.slot{border-radius:16px}.slot img{border-radius:8px}
+input[type=text],input[type=email],input[type=tel],select,textarea{border-radius:10px}
+.banner,.steps3 li{border-radius:16px}.steps3 li{border-color:var(--hair)}
+/* scroll-triggered fade-up; content stays visible without script or with reduced motion */
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add("js")</script>
+<div class="top"><div class="wrap"><nav>
+  <a class="logo" href="#home"><i></i>HomeSafe Blueprint</a>
+  <div class="links"><a href="#home" data-jump="sample">Sample</a><a href="#home" data-jump="how">How it works</a><a href="#home" data-jump="faq">Questions</a><a class="cta" href="#order">Get mine free</a></div>
+</nav></div></div>
+
+<!-- ============ HOME ============ -->
+<main id="v-home" class="view">
+<div class="hero"><div class="wrap grid">
+  <div>
+    <div class="tag">Free for Indianapolis-area households</div>
+    <h1>See exactly what to fix so Mom or Dad can <em>stay safely at home.</em></h1>
+    <p class="sub">Send 3 photos of one room. Tomorrow you get a simple plan: what to fix first, what it should cost, and who can help pay for it.</p>
+    <a class="btn" href="#order">Get my free safety blueprint</a>
+    <div class="trust" aria-label="What to expect"><span>Free to homeowners</span><span>24-hour turnaround</span><span>Checked by a person</span><span>No obligation</span></div>
+  </div>
+  <div>
+    <div class="sheet">
+      <svg viewBox="0 0 520 380" role="img" aria-label="Line drawing of a bathroom wall showing where grab bars and other fixes go, with measurements">
+        <g class="thin"><path d="M40 60H300M40 110H300M40 160H300M40 210H300M40 260H300M90 30V290M140 30V290M190 30V290M240 30V290"/></g>
+        <path class="ln draw" d="M20 340H500M40 340V30H300V340M40 290H300M40 290V318Q40 340 62 340"/>
+        <path class="ln draw" d="M300 290V340M70 60H98M98 60V72M90 72H106L102 84H94Z"/>
+        <path class="ln draw" d="M390 232H446V282H390ZM384 282H452Q452 316 418 316Q384 316 384 282M404 316V340M432 316V340"/>
+        <path class="thin" d="M318 344Q332 336 346 344T374 344"/>
+        <g class="pop">
+          <path class="fix" d="M318 150V236"/>
+          <path class="fix" d="M110 222H236"/>
+          <path class="fix" d="M468 226H506"/>
+          <path class="fix" d="M70 330H270" stroke-dasharray="14 10" stroke-width="4"/>
+          <path class="dim" d="M110 196V206M236 196V206M110 201H236"/>
+          <text class="dimt" x="173" y="191" text-anchor="middle">36 in</text>
+          <path class="dim" d="M262 222V340M256 222H268M256 340H268"/>
+          <text class="dimt" x="254" y="286" text-anchor="end">33&#8211;36 in</text>
+          <path class="dim" d="M476 226V340M470 340H482"/>
+          <g class="pin"><circle cx="318" cy="128" r="13"/><text x="318" y="133">1</text></g>
+          <g class="pin"><circle cx="86" cy="222" r="13"/><text x="86" y="227">2</text></g>
+          <g class="pin"><circle cx="170" cy="310" r="13"/><text x="170" y="315">3</text></g>
+          <g class="pin"><circle cx="488" cy="204" r="13"/><text x="488" y="209">4</text></g>
+          <g class="pin"><circle cx="346" cy="362" r="13"/><text x="346" y="367">5</text></g>
+        </g>
+      </svg>
+      <div class="title"><span>Sheet 1 of 1 &middot; Bathroom</span><span>Fall risk 7 / 10</span></div>
+    </div>
+    <ol class="legend">
+      <li><b>1</b>Grab bar at the tub entry</li><li><b>2</b>36-inch bar on the long wall</li>
+      <li><b>3</b>Non-slip strips in the tub</li><li><b>4</b>Support beside the toilet</li>
+      <li><b>5</b>Loose mat removed</li>
+    </ol>
+  </div>
+</div></div>
+
+<div class="bento">
+  <div class="card sampleCard c5 r2 reveal" id="sample"><div style="align-self:flex-start"><div class="tag">Sample</div><h3 style="margin-top:8px">Here is what you get.</h3></div><div class="paper"><img src="sample-blueprint.png" alt="A sample home safety blueprint for a bathroom" width="850" height="1100"></div></div>
+  <div class="card c7 reveal"><div class="tag">Your blueprint</div><h2>A short, plain list of what to fix first.</h2>
+    <ol class="spec">
+      <li><span class="n num">01</span><div><b>What to fix, in order</b>The few changes that matter most for safety, most urgent first.</div></li>
+      <li><span class="n num">02</span><div><b>What it should cost</b>A price range for doing it yourself and for hiring someone.</div></li>
+      <li><span class="n num">03</span><div><b>Who can help pay</b>Programs for veterans and older adults, and who to call.</div></li>
+    </ol></div>
+  <div class="card c7 tint reveal" style="flex-direction:row;align-items:center;gap:26px;flex-wrap:wrap"><div class="big">1 in 4</div><p style="flex:1;min-width:220px">adults over 65 falls each year, says the <a href="https://www.cdc.gov/steadi/patient-resources/index.html">CDC</a>. Most of what causes falls at home can be fixed.</p></div>
+
+  <div class="card c4 reveal" id="how"><span class="stepn num">Step 1</span><h3>Take 3 photos</h3><p>One room, with your phone. We tell you which shots to take.</p></div>
+  <div class="card c4 reveal"><span class="stepn num">Step 2</span><h3>Tell us where to send it</h3><p>Your name, email, and ZIP code. That's all we need.</p></div>
+  <div class="card c4 reveal"><span class="stepn num">Step 3</span><h3>Get your plan by email</h3><p>Within 24 hours. Share it with family or hand it to a contractor.</p></div>
+
+  <div class="card c7 reveal"><div class="tag">Why it is free</div><h3>Contractors pay us. You never do.</h3><p>If you want, we introduce you to one local contractor who already has your plan. If you hire them, they pay us a fee. You pay nothing extra and never have to hire anyone.</p></div>
+  <div class="card c5 blue reveal" style="justify-content:space-between"><div><div class="tag">Ready when you are</div><h3 style="margin-top:10px;font-size:30px">One room. One clear plan. Free.</h3></div><div><a class="btn" href="#order">Get my blueprint</a></div></div>
+
+  <div class="card c12 reveal" id="faq"><div class="tag">Questions</div><h2>Good to know</h2>
+  <div class="faq">
+    <details><summary>Is this a home inspection?</summary><p>No. It is guidance based on what your photos show, checked by a person. An installer should confirm measurements before any work.</p></details>
+    <details><summary>Will contractors start calling me?</summary><p>Only if you ask for an introduction, and then only one contractor.</p></details>
+    <details><summary>What if I hope a grant will pay?</summary><p>Call the program before you buy anything or hire anyone. Most programs must approve the work first. Your blueprint tells you which programs to call and gives you a page to hand to the contractor.</p></details>
+    <details><summary>What happens to my photos?</summary><p>We use them to prepare your blueprint. We never sell them, and you can ask us to delete them. Please leave people out of the photos.</p></details>
+  </div></div>
+</div>
+</main>
+
+<!-- ============ ORDER FORM ============ -->
+<main id="v-order" class="view"><section><div class="wrap narrow">
+  <div class="tag">Free safety blueprint</div>
+  <h2 style="margin:10px 0 10px">Tell us about the room</h2>
+  <p class="lede" style="margin-bottom:26px">Four quick answers and three photos. There is nothing to pay.</p>
+  <form id="orderForm" novalidate>
+    <div style="position:absolute;left:-9999px" aria-hidden="true"><label for="website">Leave this empty</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
+    <fieldset><legend>1. Where should we send it?</legend>
+      <div class="row">
+        <div class="field"><label for="name">Your name</label><input type="text" id="name" name="name" autocomplete="name" required><div class="err" id="e-name"></div></div>
+        <div class="field"><label for="email">Your email</label><input type="email" id="email" name="email" autocomplete="email" required><div class="err" id="e-email"></div></div>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>2. Which room?</legend>
+      <div class="row">
+        <div class="field"><label for="room">Room</label>
+          <select id="room" name="room" required><option value="">Choose one</option><option>Bathroom</option><option>Stairs</option><option>Entryway</option><option>Bedroom</option><option>Kitchen</option><option>Other</option></select><div class="err" id="e-room"></div></div>
+        <div class="field"><label for="zip">ZIP code of the home</label><input type="text" id="zip" name="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" required><div class="err" id="e-zip"></div></div>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>3. Add 3 photos</legend>
+      <div class="hint" id="photoHint">Choose a room above and we'll show you which photos to take.</div>
+      <div class="slots" id="slots"></div>
+      <div><button type="button" class="btn ghost" id="moreBtn" style="font-size:16px;padding:10px 18px" hidden>Add more photos (optional)</button></div>
+      <div class="hint">Turn on the lights. Please leave people out of the photos.</div>
+      <div class="err" id="e-photos"></div>
+    </fieldset>
+
+    <details class="more"><summary>Optional: help us tailor your plan</summary>
+      <div style="display:grid;gap:18px;padding:6px 0 18px">
+      <div class="hint">Skip any of these. They help us match funding programs and choose the right fixes.</div>
+      <div class="row">
+        <div class="field"><label for="forwhom">Who is this for?</label>
+          <select id="forwhom" name="for_whom"><option value="">Prefer not to say</option><option>Myself</option><option>A parent</option><option>A spouse or partner</option><option>Someone else</option></select></div>
+        <div class="field"><label for="age">Their age</label>
+          <select id="age" name="age_range"><option value="">Prefer not to say</option><option>Under 60</option><option>60 to 69</option><option>70 to 79</option><option>80 or older</option></select></div>
+        <div class="field"><label for="owned">Home owned or rented?</label>
+          <select id="owned" name="owned_or_rented"><option value="">Prefer not to say</option><option>Owned</option><option>Rented</option></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="mobility">Mobility aid</label>
+          <select id="mobility" name="mobility_aid"><option value="">Prefer not to say</option><option>None</option><option>Cane</option><option>Walker</option><option>Wheelchair</option></select></div>
+        <div class="field"><label for="veteran">Military veteran?</label>
+          <select id="veteran" name="veteran"><option value="">Prefer not to say</option><option>Yes</option><option>No</option></select></div>
+        <div class="field"><label for="medicaid">On Medicaid?</label>
+          <select id="medicaid" name="medicaid"><option value="">Prefer not to say</option><option>Yes</option><option>No</option><option>Not sure</option></select></div>
+      </div>
+      <div class="field"><label for="worry">Anything you're worried about?</label><textarea id="worry" name="concerns"></textarea></div>
+      </div>
+    </details>
+
+    <fieldset><legend>4. Before you send</legend>
+      <label class="tick"><input type="checkbox" id="c-guidance" name="agree" required><span>I have permission to share these photos, and I understand the blueprint is AI-assisted guidance, not a professional inspection. I agree to the <a href="#terms">Terms</a> and <a href="#privacy">Privacy Policy</a>.</span></label>
+      <div class="err" id="e-c-guidance"></div>
+      <label class="tick"><input type="checkbox" id="c-contractor" name="share_with_contractor"><span><b>Optional.</b> Introduce me to one local contractor for a free quote. Share my blueprint and contact details with them. The contractor pays HomeSafe Blueprint a fee if I hire them. I can change my mind at any time.</span></label>
+      <div class="field" id="phoneWrap" hidden><label for="phone">Phone number for the contractor</label><input type="tel" id="phone" name="phone" autocomplete="tel"><div class="err" id="e-phone"></div></div>
+    </fieldset>
+
+    <div class="err" id="e-form" role="alert"></div>
+    <div><button class="btn" type="submit" id="submitBtn">Send my photos</button></div>
+  </form>
+</div></section></main>
+<!-- ============ THANKS ============ -->
+<main id="v-thanks" class="view"><section><div class="wrap narrow">
+  <div class="banner" id="previewBanner" hidden><b>Preview mode.</b> Form delivery is not connected yet. Nothing was sent anywhere.</div>
+  <h2 style="font-size:38px">Thank you. Your blueprint is on its way.</h2>
+  <p>We have your photos and answers. Here is what happens next:</p>
+  <ol class="steps3">
+    <li><b>We review your photos</b>Each blueprint is checked by a person before it goes out.</li>
+    <li><b>Check your inbox</b>Your blueprint arrives by email within 24 hours. Look in spam if you don't see it.</li>
+    <li><b>Questions?</b>Reply to that email, or write to hello@homesafeblueprint.com.</li>
+  </ol>
+  <p style="margin-top:28px"><a class="btn ghost" href="#home">Back to the home page</a></p>
+</div></section></main>
+
+<!-- ============ PRIVACY ============ -->
+<main id="v-privacy" class="view"><section><div class="wrap narrow legal">
+  <h2 style="font-size:34px">Privacy Policy</h2>
+  <p class="note">Draft, effective on launch. Have this reviewed before taking real orders.</p>
+  <h3>What we collect</h3>
+  <p>HomeSafe Blueprint is a service of JST Solutions LLC. When you request a blueprint we collect your name, email address, the ZIP code of the home, the photos you upload, and the answers you give on the order form. If you choose to tell us, this includes the resident's age range, mobility aid, veteran status, and Medicaid enrollment. If you ask to be connected with a contractor, we also collect your phone number.</p>
+  <h3>How we use it</h3>
+  <ul><li>To prepare and email your blueprint. Your photos and answers are analyzed with AI software and reviewed by a person.</li><li>To match the household with funding programs it may qualify for.</li><li>To answer your questions.</li><li>If you ask for it, to introduce you to a local contractor.</li></ul>
+  <h3>When we share it</h3>
+  <p>We share your blueprint and contact details with one local contractor <b>only if you tick the optional box asking us to</b>. You can withdraw that at any time by replying to your blueprint email. If you hire that contractor, they pay us a referral fee. We also use service providers to run this site, analyze photos, and send email. They may handle your information only to provide those services to us. We do not sell your personal information.</p>
+  <h3>How long we keep it</h3>
+  <p>We keep order records for as long as needed to deliver your blueprint and meet tax and legal requirements. You can ask us to delete your photos and answers at any time.</p>
+  <h3>Your choices</h3>
+  <p>To see, correct, or delete your information, or to withdraw contractor sharing, write to hello@homesafeblueprint.com.</p>
+  <h3>Children</h3>
+  <p>This service is for adults. We do not knowingly collect information from anyone under 18.</p>
+  <p style="margin-top:28px"><a href="#home">Back to the home page</a></p>
+</div></section></main>
+
+<!-- ============ TERMS ============ -->
+<main id="v-terms" class="view"><section><div class="wrap narrow legal">
+  <h2 style="font-size:34px">Terms of Service</h2>
+  <p class="note">Draft, effective on launch. Have this reviewed before taking real orders.</p>
+  <h3>What you get</h3>
+  <p>HomeSafe Blueprint is a service of JST Solutions LLC ("we", "us"). A HomeSafe Blueprint is a written report on one room, based on the photos and answers you provide. It is free to you and is delivered by email, normally within 24 hours of your request.</p>
+  <h3>What a blueprint is not</h3>
+  <p>Blueprints are generated with AI assistance and reviewed before delivery. They are educational guidance. A blueprint is not a professional inspection, an engineering or code-compliance assessment, medical or occupational therapy advice, or a guarantee that a home is safe. We can only comment on what is visible in your photos. Measurements are typical accessibility guidelines, and cost figures are estimates. Confirm all measurements, wall structure, and product ratings with a qualified installer before any work is done.</p>
+  <h3>Funding programs</h3>
+  <p>We list programs a household may qualify for. Each program decides eligibility and award amounts. We do not guarantee funding.</p>
+  <h3>Contractors</h3>
+  <p>If you ask us to connect you with a contractor, that contractor is an independent business. If you hire them, they pay us a referral fee, which is how we keep blueprints free. You are never obligated to hire anyone. We do not supervise, guarantee, or take responsibility for their work, pricing, or licensing. Check references, licensing, and insurance yourself.</p>
+  <h3>Your photos</h3>
+  <p>You confirm that you have the right to share the photos and information you submit, and you allow us to use them to prepare your blueprint.</p>
+  <h3>Limit of liability</h3>
+  <p>To the extent the law allows, our total liability for any claim related to a blueprint is limited to $100.</p>
+  <h3>Contact</h3>
+  <p>hello@homesafeblueprint.com</p>
+  <p style="margin-top:28px"><a href="#home">Back to the home page</a></p>
+</div></section></main>
+
+
+<footer><div class="wrap">
+  <p style="margin:0;max-width:60em">HomeSafe Blueprint reports are generated with AI assistance from the photos you provide and reviewed before delivery. They are educational guidance, not a professional inspection, medical advice, or a guarantee of safety. Confirm measurements and structural details with a qualified installer before any work. Funding eligibility is determined by each program, not by us.</p>
+  <div class="links"><span>&copy; 2026 JST Solutions LLC. HomeSafe Blueprint is a service of JST Solutions LLC.</span><a href="#privacy">Privacy</a><a href="#terms">Terms</a><span>hello@homesafeblueprint.com</span><span>Contractors: contractors@homesafeblueprint.com</span></div>
+</div></footer>
+
+<script>
+/* ---------- SETTINGS: fill this in to go live ----------
+   formEndpoint: the web app address from Google Apps Script (it ends in /exec).
+   While it is empty the site runs in preview mode and sends nothing. */
+var CONFIG = { formEndpoint: "https://script.google.com/macros/s/AKfycbxvwhSN-uCQADBK8SSaeQYVAbJFCADBfAmsK5w7fU3bV6yMAzdE4AcWiodd0UoU0j0Z/exec" };
+var LIVE = !!CONFIG.formEndpoint;
+var VIEWS = ["home", "order", "thanks", "privacy", "terms"];
+
+/* Which photos to ask for, by room. The first three are required. */
+var EXTRA = ["Anything else that worries you", "Another close-up", "Another close-up"];
+var SHOTS = {
+  Bathroom: ["The whole room from the doorway", "The tub or shower, including the floor in front of it", "The toilet and the wall beside it", "The sink and vanity", "The floor and any mats", "The doorway and threshold"],
+  Stairs:   ["The whole staircase from the bottom", "The whole staircase from the top", "A close-up of the steps and any carpet", "The handrail and how it is attached", "The light switches and lights", EXTRA[0]],
+  Entryway: ["The entry from outside, including any steps", "The door and threshold up close", "The entry from inside", "Any rails or posts", "The outdoor lighting", EXTRA[0]],
+  Bedroom:  ["The whole room from the doorway", "The bed and the floor beside it", "The path from the bed to the door", "Rugs, cords, or clutter on the floor", "The lamps and light switches", EXTRA[0]],
+  Kitchen:  ["The whole room from the doorway", "The sink and the floor in front of it", "The stove and its controls", "The cabinets used most often", "The floor and any mats", EXTRA[0]],
+  Other:    ["The whole room from the doorway", "The room from the opposite side", "The floor, including steps, rugs, or thresholds", EXTRA[0], EXTRA[1], EXTRA[2]]
+};
+var REQUIRED = 3;
+var photos = [null, null, null, null, null, null];   // one File per slot
+var showMore = false;                                 // optional slots 4 to 6
+
+function $(id) { return document.getElementById(id); }
+function count() { return photos.filter(Boolean).length; }
+
+function show() {
+  var v = location.hash.replace("#", "");
+  if (VIEWS.indexOf(v) < 0) v = "home";
+  VIEWS.forEach(function (n) { $("v-" + n).classList.toggle("on", n === v); });
+  $("previewBanner").hidden = LIVE;
+  window.scrollTo(0, 0);
+}
+addEventListener("hashchange", show);
+
+/* header links that scroll within the home page */
+document.querySelectorAll("[data-jump]").forEach(function (a) {
+  a.addEventListener("click", function (e) {
+    e.preventDefault();
+    if (location.hash !== "#home" && location.hash !== "") { location.hash = "home"; }
+    setTimeout(function () { $(a.getAttribute("data-jump")).scrollIntoView(); }, 60);
+  });
+});
+
+/* ---------- photo slots ---------- */
+function setPhoto(i, f) {
+  var msg = "";
+  if (!/^image\//.test(f.type)) msg = "\u201c" + f.name + "\u201d is not a photo. Please add a JPG or PNG image.";
+  else if (f.size > 10 * 1024 * 1024) msg = "\u201c" + f.name + "\u201d is larger than 10 MB. Please choose a smaller photo.";
+  else photos[i] = f;
+  $("e-photos").textContent = msg;
+  drawSlots();
+}
+function drawSlots() {
+  var room = $("room").value, box = $("slots"); box.textContent = "";
+  $("photoHint").textContent = room ? "Please take these three photos." : "Choose a room above and we'll show you which photos to take.";
+  $("moreBtn").hidden = !room || showMore;
+  if (!room) return;
+  SHOTS[room].forEach(function (what, i) {
+    if (i >= REQUIRED && !showMore && !photos[i]) return;
+    var s = document.createElement("div"); s.className = "slot" + (photos[i] ? " filled" : ""); s.id = "slot" + i;
+    var n = document.createElement("div"); n.className = "n"; n.textContent = "Photo " + (i + 1) + (i < REQUIRED ? "" : " \u00b7 optional");
+    var w = document.createElement("div"); w.className = "what"; w.textContent = what;
+    s.appendChild(n); s.appendChild(w);
+    if (photos[i]) {
+      var img = document.createElement("img"); img.alt = "Your photo: " + what; img.src = URL.createObjectURL(photos[i]);
+      var rm = document.createElement("button"); rm.type = "button"; rm.className = "rm"; rm.textContent = "Remove";
+      rm.addEventListener("click", function () { photos[i] = null; drawSlots(); });
+      s.appendChild(img); s.appendChild(rm);
+    } else {
+      var inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.id = "file" + i;
+      inp.addEventListener("change", function (e) { if (e.target.files[0]) setPhoto(i, e.target.files[0]); });
+      var lab = document.createElement("label"); lab.className = "pick"; lab.htmlFor = "file" + i; lab.textContent = "Add photo";
+      s.appendChild(inp); s.appendChild(lab);
+      s.addEventListener("dragover", function (e) { e.preventDefault(); });
+      s.addEventListener("drop", function (e) { e.preventDefault(); if (e.dataTransfer.files[0]) setPhoto(i, e.dataTransfer.files[0]); });
+    }
+    box.appendChild(s);
+  });
+}
+$("room").addEventListener("change", drawSlots);
+$("moreBtn").addEventListener("click", function () { showMore = true; drawSlots(); });
+$("c-contractor").addEventListener("change", function (e) { $("phoneWrap").hidden = !e.target.checked; });
+
+/* Shrink a photo to at most 1600 pixels on its long side so uploads are quick. Returns a JPEG data URL. */
+function shrink(file) {
+  return new Promise(function (resolve, reject) {
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      var k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      var c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("unreadable photo")); };
+    img.src = url;
+  });
+}
+
+/* ---------- checks ---------- */
+function setErr(id, msg) {
+  $("e-" + id).textContent = msg || "";
+  var el = $(id); if (el && el.type !== "checkbox") el.classList.toggle("bad", !!msg);
+  return !msg;
+}
+function validate() {
+  var ok = true, first = null;
+  function check(id, msg, good) { if (!setErr(id, good ? "" : msg)) { ok = false; first = first || id; } }
+  check("name", "Please enter your name.", $("name").value.trim().length > 1);
+  check("email", "Please enter a valid email address, like name@example.com.", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($("email").value.trim()));
+  check("zip", "Please enter a 5-digit ZIP code.", /^\d{5}$/.test($("zip").value.trim()));
+  check("room", "Please choose a room.", $("room").value);
+  var missing = [];
+  for (var i = 0; i < REQUIRED; i++) if (!photos[i]) missing.push(i + 1);
+  if (!$("room").value) $("e-photos").textContent = "";
+  else if (missing.length) { $("e-photos").textContent = "Please add photo " + missing.join(" and photo ") + "."; ok = false; first = first || "photos"; }
+  else $("e-photos").textContent = "";
+  check("c-guidance", "Please tick this box to continue.", $("c-guidance").checked);
+  if ($("c-contractor").checked) check("phone", "Please enter a phone number with at least 10 digits, or untick the contractor box.", $("phone").value.replace(/\D/g, "").length >= 10);
+  else setErr("phone", "");
+  $("e-form").textContent = ok ? "" : "Some answers need attention. Please check the messages above.";
+  if (first) { var el = $(first === "photos" ? "slots" : first); el.scrollIntoView({ block: "center" }); if (el.focus) el.focus(); }
+  return ok;
+}
+
+$("orderForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  if (!validate()) return;
+  var btn = $("submitBtn"), room = $("room").value;
+  function done() {
+    btn.disabled = false; btn.textContent = "Send my photos";
+    e.target.reset(); photos = [null, null, null, null, null, null];
+    $("phoneWrap").hidden = true; showMore = false; drawSlots();
+    location.hash = "thanks";
+  }
+  if (!LIVE) { done(); return; }
+  btn.disabled = true; btn.textContent = "Sending your photos\u2026";
+  var data = {};
+  new FormData(e.target).forEach(function (v, k) { if (typeof v === "string") data[k] = v; });
+  data.agree = $("c-guidance").checked;
+  data.share_with_contractor = $("c-contractor").checked;
+  var picked = [];
+  photos.forEach(function (f, i) { if (f) picked.push({ file: f, shows: SHOTS[room][i] }); });
+  Promise.all(picked.map(function (p) { return shrink(p.file).then(function (d) { return { shows: p.shows, data: d }; }); }))
+    .then(function (list) {
+      data.photos = list;
+      /* Sent as plain text so the browser needs no extra permission check from Google. */
+      return fetch(CONFIG.formEndpoint, { method: "POST", body: JSON.stringify(data) });
+    })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (res) { if (!res.ok) throw new Error(res.error || "refused"); done(); })
+    .catch(function () {
+      btn.disabled = false; btn.textContent = "Send my photos";
+      $("e-form").textContent = "We couldn't send your photos. Please check your connection and try again. If it keeps happening, email hello@homesafeblueprint.com.";
+    });
+});
+
+/* scroll-triggered fade-up reveals */
+(function () {
+  var els = document.querySelectorAll(".reveal");
+  if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }
+  var io = new IntersectionObserver(function (items) {
+    items.forEach(function (it) { if (it.isIntersecting) { it.target.classList.add("in"); io.unobserve(it.target); } });
+  }, { rootMargin: "0px 0px -8% 0px" });
+  els.forEach(function (e) { io.observe(e); });
+})();
+
+drawSlots();
+show();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
